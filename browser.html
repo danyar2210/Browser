@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#101010;color:#f4f4f4;font-family:Tahoma,Arial,sans-serif}
+.browser{width:100%;min-height:100vh;padding:16px;background:#101010}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:#1b191b;border:1px solid #383037;border-radius:12px}
+.address{flex:1;min-width:180px;direction:ltr;text-align:left;padding:11px 12px;border:1px solid #454045;border-radius:9px;background:#242224;color:#fff;font:14px Arial,sans-serif}
+button{border:0;border-radius:9px;padding:11px 15px;background:#e91e4f;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#343034}
+iframe{display:block;width:100%;height:calc(100vh - 105px);min-height:420px;border:1px solid #393238;border-radius:12px;background:#fff}
+@media(max-width:600px){.browser{padding:9px}.toolbar{gap:7px}.address{min-width:100%;order:-1}iframe{height:calc(100vh - 125px);min-height:360px}}
+</style>
+</head>
+<body>
+<main class="browser" aria-label="Browser">
+  <div class="toolbar">
+    <button class="secondary" id="clear" type="button">پاک کردن صفحه</button>
+    <input class="address" id="address" type="text" inputmode="url" placeholder="https://example.com" aria-label="آدرس سایت">
+    <button id="go" type="button">برو</button>
+  </div>
+  <iframe id="page" title="Browser" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+</main>
+<script>
+"use strict";
+const address=document.getElementById("address");
+const frame=document.getElementById("page");
+function navigate(){
+  let value=address.value.trim();
+  if(!value)return;
+  if(!/^https?:\/\//i.test(value)) value="https://"+value;
+  try{
+    const url=new URL(value);
+    if(!["http:","https:"].includes(url.protocol))return;
+    address.value=url.href;
+    frame.src=url.href;
+  }catch(e){}
+}
+document.getElementById("go").addEventListener("click",navigate);
+address.addEventListener("keydown",e=>{if(e.key==="Enter")navigate()});
+document.getElementById("clear").addEventListener("click",()=>{
+  frame.src="about:blank";
+  address.value="";
+});
+</script>
+</body>
+</html>
